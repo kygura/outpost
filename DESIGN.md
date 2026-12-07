@@ -87,7 +87,9 @@ Outpost-only extras: `up` (apply a manifest), `service_stop`, `bucket_get_object
 - Injected env: PORT, DATABASE_URL (or bound key), `<NAME>_URL` for links, AWS_* + S3_BUCKET for bound buckets,
   email URL/TOKEN/FROM, job token. Outpost injects both `OUTPOST_*` and `AMPLE_*` spellings.
 - Manifest: `[services.<name>]` start/build/install/kind/port/public/health_path, `[services.<name>.env]` with literal,
-  `{secret=true}`, `{database="main"}`, `{link="api"}`; `[databases.<name>] engine`; `[volumes.<name>] mount`;
+  `{secret=true}`, `{database="main"}`, `{link="api"}`; `[databases.<name>] engine`; `[volumes.<name>] service, mount_path`
+  (Outpost also takes `mount`); top-level `version = 1`, `project` (Outpost also takes `name`). Checked against Ample's
+  planner 0.1.46: it rejects unknown keys and has no `bun` runtime (Bun projects build under `node`);
   `[buckets.<name>] service`; `[jobs.<name>] service, schedule|every, command|request`. Apply order: databases and
   volumes, services (links after their targets), jobs. Idempotent, never destructive.
 - Errors: `{status, error:{code,message,details}}`; CLI exits 0 ok, 1 failed, 2 needs input.

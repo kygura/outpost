@@ -35,7 +35,7 @@ export interface Manifest {
   name?: string;
   services: Record<string, ManifestService>;
   databases: Record<string, { engine?: string; size?: string }>;
-  volumes: Record<string, { mount: string; service?: string }>;
+  volumes: Record<string, { mount: string; mount_path?: string; service?: string; size_mb?: number }>;
   buckets: Record<string, { service?: string; public?: boolean; quota_mb?: number }>;
   jobs: Record<
     string,
@@ -284,7 +284,16 @@ const manifestSchema = z.looseObject({
   name: z.string().optional(),
   services: z.record(z.string(), serviceSchema).default({}),
   databases: z.record(z.string(), z.looseObject({ engine: z.string().optional(), size: z.string().optional() })).default({}),
-  volumes: z.record(z.string(), z.looseObject({ mount: z.string(), service: z.string().optional() })).default({}),
+  // Ample spells it mount_path (+ size_mb); Outpost's original `mount` stays accepted.
+  volumes: z
+    .record(
+      z.string(),
+      z
+        .looseObject({ mount: z.string().optional(), mount_path: z.string().optional(), service: z.string().optional(), size_mb: z.number().optional() })
+        .refine((v) => v.mount ?? v.mount_path, { message: "needs mount_path" })
+        .transform((v) => ({ ...v, mount: (v.mount ?? v.mount_path)! })),
+    )
+    .default({}),
   buckets: z.record(z.string(), z.looseObject({ service: z.string().optional(), public: z.boolean().optional(), quota_mb: z.number().optional() })).default({}),
   jobs: z
     .record(
@@ -313,6 +322,9 @@ export function parseManifest(src: string, file = "outpost.toml"): Manifest {
   const r = manifestSchema.safeParse(raw);
   if (!r.success) throw needsInput("invalid_manifest", `${file}: ${z.prettifyError(r.error)}`);
   const m = r.data as unknown as Manifest;
+  // Ample's manifests name the project `project` (and carry `version = 1`); Outpost's original key is `name`.
+  const project = (r.data as { project?: unknown }).project;
+  if (!m.name && typeof project === "string") m.name = project;
   for (const [name, s] of Object.entries(m.services)) {
     const root = (s as { root?: string }).root;
     if (!s.path && root) s.path = root;

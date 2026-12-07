@@ -263,6 +263,24 @@ describe("detect", () => {
 });
 
 describe("manifest", () => {
+  test("reads Ample's own spelling: version, project, volumes with mount_path", () => {
+    const m = parseManifest(`version = 1
+project = "trade"
+[volumes.data]
+service = "desk"
+mount_path = "/data"
+size_mb = 1024
+[services.desk]
+path = "."
+kind = "web"
+build = "true"
+start = "bun run desk"
+`);
+    expect(m.name).toBe("trade");
+    expect(m.volumes.data).toMatchObject({ mount: "/data", service: "desk", size_mb: 1024 });
+    expect(() => parseManifest(`[volumes.data]\nservice = "desk"\n`)).toThrow();
+  });
+
   const src = `name = "shop"
 [services.web]
 start = "bun run start" # comment
