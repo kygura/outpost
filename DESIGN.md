@@ -7,8 +7,8 @@ tools with Ample's names and argument shapes over MCP, REST and a CLI.
 
 Two goals:
 
-1. **Fallback for tradespace.** When Ample's free tier ends or costs pass the budget, point the same deploy steps
-   (and the same model prompts) at Outpost. `OUTPOST_TOOL_PREFIX=ample` makes the tools answer to `ample_*` names.
+1. **Fallback for apps built on Ample** (first user: tradespace). When Ample's free tier ends or costs pass the
+   budget, point the same deploy steps (and the same model prompts) at Outpost. `OUTPOST_TOOL_PREFIX=ample` makes the tools answer to `ample_*` names.
 2. **A wrapper for any app.** `outpost up` in any repo reads `outpost.toml` (or `ample.toml`) and brings up its
    services, jobs, volumes and databases on whatever box runs the daemon.
 
@@ -92,7 +92,7 @@ Outpost-only extras: `up` (apply a manifest), `service_stop`, `bucket_get_object
   volumes, services (links after their targets), jobs. Idempotent, never destructive.
 - Errors: `{status, error:{code,message,details}}`; CLI exits 0 ok, 1 failed, 2 needs input.
 
-## tradespace's needs (scout, Dec 2026)
+## First user: tradespace's needs (scout, Dec 2026)
 
 Always-on Bun 1.4 processes with state on a volume: desk loop (`bun run desk`, `DESK_STATE_DIR`, optional `PORT`),
 radar watch (`bun run watch`, `GET /healthz`, `state/`), scan scheduler (`bun run scheduler`, `state/`, `out/`), the

@@ -37,7 +37,7 @@ without `OUTPOST_TOKEN` otherwise.
 ## VPS install (Debian/Ubuntu)
 
 ```sh
-git clone <this repo> && cd tradespace/outpost
+git clone https://github.com/kygura/outpost && cd outpost
 sudo OUTPOST_DOMAIN=apps.example.com bash deploy/install.sh
 ```
 
